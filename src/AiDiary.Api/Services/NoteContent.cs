@@ -19,10 +19,17 @@ public static partial class NoteContent
             : normalized;
     }
 
-    /// <summary>UTF-8 semantics: LF line endings, no trailing blank lines, exactly one trailing newline.</summary>
+    /// <summary>
+    /// UTF-8 semantics: LF line endings, no leading or trailing whitespace at
+    /// all (spaces, tabs, blank lines), exactly one trailing newline. Trimming
+    /// the file's start and end keeps a re-save of unchanged content
+    /// byte-identical, so an author that pads the file never creates phantom
+    /// versions.
+    /// </summary>
     public static string Normalize(string body)
     {
         var text = body.Replace("\r\n", "\n").Replace('\r', '\n');
+        text = text.Trim();
         text = Regex.Replace(text, "[ \\t]+\\n", "\n");
         text = text.TrimEnd('\n');
         return text.Length == 0 ? "" : text + "\n";
